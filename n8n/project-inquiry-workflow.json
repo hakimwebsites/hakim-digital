@@ -1,0 +1,258 @@
+{
+  "name": "Hakim Digital: project inquiry",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "project-inquiry",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "http://localhost:5173,https://YOUR-USERNAME.github.io"
+        }
+      },
+      "id": "a1",
+      "name": "Website form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "hakim-project-inquiry"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.body.fullName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a2",
+      "name": "Has required details?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "submissionId",
+              "value": "={{ $json.body.submissionId }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "submittedAt",
+              "value": "={{ $json.body.submittedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "fullName",
+              "value": "={{ $json.body.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "businessName",
+              "value": "={{ $json.body.businessName }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "whatsapp",
+              "value": "={{ $json.body.whatsapp }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "country",
+              "value": "={{ $json.body.country }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            },
+            {
+              "id": "f8",
+              "name": "package",
+              "value": "={{ $json.body.package }}",
+              "type": "string"
+            },
+            {
+              "id": "f9",
+              "name": "budget",
+              "value": "={{ $json.body.budget }}",
+              "type": "string"
+            },
+            {
+              "id": "f10",
+              "name": "description",
+              "value": "={{ $json.body.description }}",
+              "type": "string"
+            },
+            {
+              "id": "f11",
+              "name": "preferredContact",
+              "value": "={{ $json.body.preferredContact }}",
+              "type": "string"
+            },
+            {
+              "id": "f12",
+              "name": "pageUrl",
+              "value": "={{ $json.body.pageUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Tidy the fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        -110
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a4",
+      "name": "Reply: received",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        -110
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"Required details are missing.\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "a5",
+      "name": "Reply: refused",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Add your own steps here\nPut your Google Sheets, email or WhatsApp nodes on the line **between \"Tidy the fields\" and \"Reply: received\"**.\n\nThat way the website only shows its thank-you message after the inquiry has really been saved.",
+        "height": 220,
+        "width": 380
+      },
+      "id": "a6",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -370
+      ]
+    }
+  ],
+  "connections": {
+    "Website form": {
+      "main": [
+        [
+          {
+            "node": "Has required details?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has required details?": {
+      "main": [
+        [
+          {
+            "node": "Tidy the fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply: refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tidy the fields": {
+      "main": [
+        [
+          {
+            "node": "Reply: received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
