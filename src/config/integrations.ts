@@ -27,7 +27,7 @@ export const N8N_WEBHOOK_URL = "http://localhost:5678/webhook-test/project-inqui
 // ----------------------------------------------------------------------------
 //  Works exactly the same way, with its own n8n webhook.
 //  Not using it? Set NEWSLETTER_ENABLED to false and the form disappears.
-export const NEWSLETTER_ENABLED: boolean = true;
+export const NEWSLETTER_ENABLED: boolean = false;
 export const N8N_NEWSLETTER_WEBHOOK_URL = "PASTE_YOUR_NEWSLETTER_WEBHOOK_URL_HERE";
 
 // ----------------------------------------------------------------------------
